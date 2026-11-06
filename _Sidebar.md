@@ -3,10 +3,13 @@
 **Getting started**
 - [Project overview](Project-Overview)
 - [Game making guide](Game-Making-Guide)
+- [Running a game](Running-a-Game)
+- [Lua scripting guide](Lua-Scripting-Guide)
 
 **Engine**
 - [ECS guide](ECS-Guide)
 - [ECS design notes](ECS-Design-Notes)
+- [Extending the engine](Extending-the-Engine)
 - [Accessibility](Accessibility)
 
 **[Comparative studies](Comparative-Studies)**
@@ -24,7 +27,10 @@
 
 **Français**
 - [Guide de création d'un jeu](Game-Making-Guide-FR)
+- [Lancer un jeu](Running-a-Game-FR)
+- [Écrire un jeu en Lua](Lua-Scripting-Guide-FR)
 - [Guide de l'ECS](ECS-Guide-FR)
 - [Notes de conception de l'ECS](ECS-Design-Notes-FR)
+- [Étendre le moteur](Extending-the-Engine-FR)
 - [Accessibilité](Accessibility-FR)
 - [Études comparatives](Comparative-Studies-FR)

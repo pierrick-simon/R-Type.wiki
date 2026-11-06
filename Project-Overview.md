@@ -25,6 +25,7 @@ server and client, and a proof-of-concept program (`Poc`) that tests the ECS.
 - [Architecture](#architecture)
 - [Requirements](#requirements)
 - [Build](#build)
+- [Install](#install)
 - [Usage](#usage)
 - [Tests](#tests)
 - [Documentation](#documentation)
@@ -130,6 +131,33 @@ folder afterwards.
 
 ---
 
+## Install
+
+Once the project is built, it can be installed system-wide, so the `game`
+executable can be launched from anywhere without staying in the repo:
+
+```sh
+# linux
+sudo cmake --install build
+
+# windows (from an administrator terminal)
+cmake --install build --config Release
+```
+
+This copies the `game` executable into `bin/` and the engine's libraries
+(`engine-system`, `engine-graphical2D`, `engine-graphical3D`, `engine-network`,
+`engine-audio`) into `lib/`, under the install prefix: `/usr/local` on Linux,
+`C:\Program Files\R-Type` on Windows.
+
+To install somewhere else, for example in your home folder without `sudo`,
+pass a prefix:
+
+```sh
+cmake --install build --prefix ~/.local
+```
+
+---
+
 ## Usage
 
 ```sh
@@ -163,6 +191,9 @@ Every document exists in French and English.
 | Document | Content | |
 |---|---|---|
 | **Game making guide** | Create a game on top of the engine: folder, CMake, window, sprites, input, sound, do's and don'ts | [EN](Game-Making-Guide) · [FR](Game-Making-Guide-FR) |
+| **Running a game guide** | Run a game with the `game` executable: `config.conf`, modules, folder, debug mode, do's and don'ts, errors and fixes | [EN](Running-a-Game) · [FR](Running-a-Game-FR) |
+| **Lua scripting guide** | Write a game's content in Lua: entities, components, systems, views, the frame, errors; exposing a component or a system to Lua | [EN](Lua-Scripting-Guide) · [FR](Lua-Scripting-Guide-FR) |
+| **Extending the engine** | Add a component, a system, a module, a `gm:` function or a `config.conf` setting, and make them usable from Lua | [EN](Extending-the-Engine) · [FR](Extending-the-Engine-FR) |
 | **ECS guide** | Entities, components, systems, views, the frame, errors, pitfalls, recipes, API cheat sheet | [EN](ECS-Guide) · [FR](ECS-Guide-FR) |
 | **ECS design notes** | Why the ECS is built the way it is | [EN](ECS-Design-Notes) · [FR](ECS-Design-Notes-FR) |
 | **Accessibility** | What the engine offers for accessibility (rebinding, layouts, input, text, tint), why it helps and who for | [EN](Accessibility) · [FR](Accessibility-FR) |

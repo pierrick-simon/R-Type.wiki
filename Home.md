@@ -12,6 +12,8 @@ Every page exists in **English** and **French** (pages ending in `FR`).
 |---|---|
 | [Project overview](Project-Overview) | Features, architecture, requirements, build, usage, tests, development tools |
 | [Game making guide](Game-Making-Guide) ([FR](Game-Making-Guide-FR)) | Create a game on top of the engine: folder, CMake, window, sprites, input, sound, system order, do's and don'ts |
+| [Running a game](Running-a-Game) ([FR](Running-a-Game-FR)) | Run a game with the `game` executable: `config.conf`, modules, folder, debug mode, do's and don'ts, errors and fixes |
+| [Lua scripting guide](Lua-Scripting-Guide) ([FR](Lua-Scripting-Guide-FR)) | Write a game's content in Lua: entities, components, systems, views, the frame, errors; exposing a component or a system to Lua |
 
 ## The engine
 
@@ -19,6 +21,7 @@ Every page exists in **English** and **French** (pages ending in `FR`).
 |---|---|
 | [ECS guide](ECS-Guide) ([FR](ECS-Guide-FR)) | Entities, components, systems, views, the frame, errors, pitfalls, recipes, API cheat sheet |
 | [ECS design notes](ECS-Design-Notes) ([FR](ECS-Design-Notes-FR)) | Why the ECS is built the way it is |
+| [Extending the engine](Extending-the-Engine) ([FR](Extending-the-Engine-FR)) | Add a component, a system, a module, a `gm:` function or a `config.conf` setting, and make them usable from Lua |
 | [Accessibility](Accessibility) ([FR](Accessibility-FR)) | What the engine offers for accessibility (rebinding, keyboard layouts, input, text, tint), why it helps and who for |
 
 ## Comparative studies
@@ -51,6 +54,12 @@ cmake --build build -j
 # Windows
 cmake -S . -B build
 cmake --build build --config Release
+```
+
+```sh
+# optional: install the `game` executable and the engine libraries
+sudo cmake --install build                # linux
+cmake --install build --config Release    # windows (administrator terminal)
 ```
 
 ```sh
