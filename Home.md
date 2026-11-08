@@ -10,7 +10,7 @@ Every page exists in **English** and **French** (pages ending in `FR`).
 
 | Page | What you will find |
 |---|---|
-| [Project overview](Project-Overview) | Features, architecture, requirements, build, usage, tests, development tools |
+| [Project overview](Project-Overview) | Features, architecture, requirements, build, install, usage, tests, development tools, contributing, troubleshooting |
 | [Game making guide](Game-Making-Guide) ([FR](Game-Making-Guide-FR)) | Create a game on top of the engine: folder, CMake, window, sprites, input, sound, system order, do's and don'ts |
 | [Running a game](Running-a-Game) ([FR](Running-a-Game-FR)) | Run a game with the `game` executable: `config.conf`, modules, folder, debug mode, do's and don'ts, errors and fixes |
 | [Lua scripting guide](Lua-Scripting-Guide) ([FR](Lua-Scripting-Guide-FR)) | Write a game's content in Lua: entities, components, systems, views, the frame, errors; exposing a component or a system to Lua |
@@ -23,6 +23,12 @@ Every page exists in **English** and **French** (pages ending in `FR`).
 | [ECS design notes](ECS-Design-Notes) ([FR](ECS-Design-Notes-FR)) | Why the ECS is built the way it is |
 | [Extending the engine](Extending-the-Engine) ([FR](Extending-the-Engine-FR)) | Add a component, a system, a module, a `gm:` function or a `config.conf` setting, and make them usable from Lua |
 | [Accessibility](Accessibility) ([FR](Accessibility-FR)) | What the engine offers for accessibility (rebinding, keyboard layouts, input, text, tint), why it helps and who for |
+
+## The network
+
+| Page | What you will find |
+|---|---|
+| [Network protocol](Network-Protocol) | The RFC-style specification of the protocol: UDP datagrams between clients and servers, session layer, game, lobby and account messages, TCP master-instance link |
 
 ## Comparative studies
 
@@ -48,7 +54,7 @@ Each study answers a "why X rather than Y?" question with explicit criteria, sou
 
 ```sh
 # Linux
-cmake -S . -B build -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_C_COMPILER=gcc-14
+cmake -S . -B build
 cmake --build build -j
 
 # Windows
@@ -63,9 +69,13 @@ cmake --install build --config Release    # windows (administrator terminal)
 ```
 
 ```sh
-./Games/r-type_server
-./Games/r-type_client
-./Games/r-type_poc       # runs the ECS test suite
+cd Games
+./r-type_server    # master server, listens on port 4242
+./r-type_client    # in another terminal; enter the server's IP in the menu
+```
+
+```sh
+cd Games/MyGame && ../game    # run a game written in Lua
 ```
 
 See the [project overview](Project-Overview) for requirements and details.

@@ -24,11 +24,12 @@ Ce guide explique comment ajouter au moteur un composant, un système ou un modu
 
 | Bibliothèque | Dossier | Contenu |
 |---|---|---|
-| `engine-system` | [`Engine/System`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/System) | l'ECS, et les composants de base (`Position2D`, `Velocity2D`, `Clock`…) dans `include/BuiltIn` |
-| `engine-graphical2D` | [`Engine/Graphical2D`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Graphical2D) | la fenêtre, le clavier, la souris, les sprites et les textes 2D |
-| `engine-graphical3D` | [`Engine/Graphical3D`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Graphical3D) | les modèles et la caméra 3D |
-| `engine-audio` | [`Engine/Audio`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Audio) | les sons et le point qui les entend |
-| `game` | [`Engine/Game`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Game) | l'exécutable du moteur : le `main`, les modules et tout le lien avec Lua |
+| `engine-system` | [`Engine/System`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/System) | l'ECS, et les composants de base (`Position2D`, `Position3D`, `Clock`…) dans `include/BuiltIn` |
+| `engine-physics` | [`Engine/Physics`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Physics) | le mouvement, le frottement, la gravité et la rotation, en 2D et en 3D (`Velocity2D`, `Rotation3D`…) |
+| `engine-graphical2D` | [`Engine/Graphical2D`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Graphical2D) | la fenêtre, le clavier, la souris, les sprites et les textes 2D |
+| `engine-graphical3D` | [`Engine/Graphical3D`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Graphical3D) | les modèles et la caméra 3D |
+| `engine-audio` | [`Engine/Audio`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Audio) | les sons et le point qui les entend |
+| `game` | [`Engine/Game`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Game) | l'exécutable du moteur : le `main`, les modules et tout le lien avec Lua |
 
 Dans `game`, tout est dans le namespace `RType::Game`, une classe par rôle :
 
@@ -38,13 +39,15 @@ Dans `game`, tout est dans le namespace `RType::Game`, une classe par rôle :
 | `ConfigBuilder` | la lecture de `config.conf`, qui met à jour `GameConfig` |
 | `Modules` | les modules que le jeu peut demander |
 | `Scripts` | le chargement des scripts et la conversion de leurs erreurs |
+| `Console` | la console du mode debug : lit des commandes dans le terminal et les exécute avec les fonctions `gm:` |
 | `GameManagerBinding` | expose le `GameManager`, les entités et `gm:stop`, puis appelle les autres bindings |
 | `ComponentBinding` | le registre des composants utilisables depuis Lua |
 | `SystemBinding` | `gm:createSystem`, `gm:addSystem`, `gm:destroySystem`, `gm:hasSystem` |
 | `ViewBinding` | `gm:view` |
 | `InputBinding` | `gm:keyboard`, `gm:mouse`, les tables `Key` et `MouseButton` |
 | `TimeBinding` | `gm:elapsed` |
-| `WindowBinding` | `gm:windowShouldClose` |
+| `WindowBinding` | `gm:shouldClose`, `gm:fps`, `gm:setFps`, `gm:fullScreen`, `gm:setFullScreen`, `gm:hideCursor`, `gm:setHideCursor` |
+| `AudioBinding` | `gm:setListenerPosition` |
 | **`EngineBindings.cpp`** | **les listes des composants et des systèmes du moteur utilisables depuis Lua : c'est le fichier à modifier pour en ajouter un** |
 
 ---
@@ -65,11 +68,11 @@ namespace RType {
 }
 ```
 
-S'il a un `.cpp` (pour ses systèmes, par exemple), ajoutez-le à la liste `SRCS_...` de sa bibliothèque dans [`Engine/CMakeLists.txt`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/CMakeLists.txt). Les règles d'un bon composant (déplaçable, sans référence à sa propre entité…) sont dans [le guide de l'ECS](ECS-Guide-FR#3-les-composants).
+S'il a un `.cpp` (pour ses systèmes, par exemple), ajoutez-le à la liste `SRCS_...` de sa bibliothèque dans [`Engine/CMakeLists.txt`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/CMakeLists.txt). Les règles d'un bon composant (déplaçable, sans référence à sa propre entité…) sont dans [le guide de l'ECS](ECS-Guide-FR#3-les-composants).
 
 ### Le rendre utilisable depuis Lua
 
-Ajoutez une ligne `bindComponent` dans `ComponentBinding::bindEngineComponents`, dans [`EngineBindings.cpp`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Game/src/EngineBindings.cpp) : le type C++, le nom utilisé par les scripts, puis chaque champ sous la forme `"nom", &Type::membre`.
+Ajoutez une ligne `bindComponent` dans `ComponentBinding::bindEngineComponents`, dans [`EngineBindings.cpp`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Game/src/EngineBindings.cpp) : le type C++, le nom utilisé par les scripts, puis chaque champ sous la forme `"nom", &Type::membre`.
 
 ```cpp
 bindComponent<Health>(lua, "Health", "hp", &Health::hp, "max", &Health::max);
@@ -140,7 +143,7 @@ Le moteur l'appelle à chaque frame, une fois pour chaque entité qui a tous ces
 
 ### Le rendre utilisable depuis Lua
 
-Ajoutez une ligne dans `SystemBinding::engineSystems`, dans [`EngineBindings.cpp`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Game/src/EngineBindings.cpp) : le nom utilisé par les scripts, qui est celui de la fonction sans son préfixe `system`, puis `makeSystem` avec la fonction.
+Ajoutez une ligne dans `SystemBinding::engineSystems`, dans [`EngineBindings.cpp`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Game/src/EngineBindings.cpp) : le nom utilisé par les scripts, qui est celui de la fonction sans son préfixe `system`, puis `makeSystem` avec la fonction.
 
 ```cpp
 {"Regenerate", makeSystem(Health::systemRegenerate)},
@@ -162,7 +165,7 @@ Un module est une fonctionnalité que le jeu active par son nom, dans la clé `m
 
 ### Écrire le module
 
-Ajoutez une entrée à `Modules::allowed`, dans [`Modules.cpp`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Game/src/Modules.cpp) : son nom, les modules dont il dépend, et ce qu'il crée.
+Ajoutez une entrée à `Modules::allowed`, dans [`Modules.cpp`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Game/src/Modules.cpp) : son nom, les modules dont il dépend, et ce qu'il crée.
 
 ```cpp
 {"Audio",
@@ -179,7 +182,7 @@ Ajoutez une entrée à `Modules::allowed`, dans [`Modules.cpp`](https://github.c
 
 ### Donner aux scripts l'accès à son composant
 
-Un script n'accède au composant d'un module que par une fonction du `GameManager`, comme `gm:keyboard()` ou `gm:elapsed()`. Elles sont regroupées dans une classe de binding, sur le modèle d'[`InputBinding`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Game/include/InputBinding.hpp), de [`TimeBinding`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Game/include/TimeBinding.hpp) et de [`WindowBinding`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/Game/include/WindowBinding.hpp) :
+Un script n'accède au composant d'un module que par une fonction du `GameManager`, comme `gm:keyboard()` ou `gm:elapsed()`. Elles sont regroupées dans une classe de binding, sur le modèle d'[`InputBinding`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Game/include/InputBinding.hpp), de [`TimeBinding`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Game/include/TimeBinding.hpp) et de [`WindowBinding`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/Game/include/WindowBinding.hpp) :
 
 1. **Un en-tête** dans `Engine/Game/include`, avec une classe du namespace `RType::Game` qui n'a qu'une fonction statique publique `registerFunctions(sol::state &lua)`.
 2. **Un `.cpp`** dans `Engine/Game/src`, qui l'implémente :
@@ -201,7 +204,7 @@ Un script n'accède au composant d'un module que par une fonction du `GameManage
    - **Renvoyer une référence** (`-> KeyboardManager &`) donne au script le vrai composant, mis à jour à chaque frame.
    - Si le script n'a besoin que d'une valeur, renvoyez-la directement, sans exposer le composant : `gm:elapsed()` renvoie le temps de la `MasterClock` sans exposer la `MasterClock`.
 3. **L'appel** à `registerFunctions` dans `GameManagerBinding::registerFunctions`.
-4. **Le `.cpp`** dans la liste `SRCS_GAME` d'[`Engine/CMakeLists.txt`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/CMakeLists.txt).
+4. **Le `.cpp`** dans la liste `SRCS_GAME` d'[`Engine/CMakeLists.txt`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/CMakeLists.txt).
 
 ### Le documenter
 
@@ -221,7 +224,7 @@ lua["GameManager"]["countComponents"] =
     };
 ```
 
-- **Les erreurs** se signalent en levant une exception qui hérite de `EngineException`, déclarée dans [`Exceptions.hpp`](https://github.com/pierrick-simon/R-Type/blob/dev/Engine/System/include/Exceptions.hpp). Le script la reçoit comme une erreur Lua, avec son message, et le jeu s'arrête avec ce message s'il ne l'attrape pas avec `pcall`.
+- **Les erreurs** se signalent en levant une exception qui hérite de `EngineException`, déclarée dans [`Exceptions.hpp`](https://github.com/pierrick-simon/R-Type/blob/main/Engine/System/include/Exceptions.hpp). Le script la reçoit comme une erreur Lua, avec son message, et le jeu s'arrête avec ce message s'il ne l'attrape pas avec `pcall`.
 - **Les arguments de mauvais type** sont refusés par sol, sans code à écrire : `stack index 2, expected number, received string`.
 - **Une fonction qui crée un système** se place dans `SystemBinding` et appelle `checkNotUpdating` en premier, pour refuser d'être appelée depuis un système.
 
